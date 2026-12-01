@@ -5,6 +5,9 @@ if (!isset($_COOKIE['uru_admin']) || $_COOKIE['uru_admin'] !== COOKIE_TOKEN) {
     header('Location: admin.php'); exit;
 }
 
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 include('dbConnect/dbConnect.inc.php');
 
 // ── Fetch all rows that have link clicks ──────────────────────────────────────
