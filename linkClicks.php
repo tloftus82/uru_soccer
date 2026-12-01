@@ -12,7 +12,8 @@ $sql = "
     SELECT
         v.ID, v.VIEW_DATE, v.VIEW_TIME, v.IP_ADDRESS, v.IP_LOCATION, v.IP_ORG,
         v.LINKS_CLICKED, v.VIEWER_NAME, v.VIEW_CODE,
-        p.DISPLAY_NAME AS PLAYER_NAME, p.PAGE_URL
+        CONCAT(p.FIRST_NAME, ' ', p.LAST_NAME) AS PLAYER_NAME,
+        p.URL_SLUG AS PAGE_URL
     FROM PP_VIEW_LOG v
     LEFT JOIN PP_PLAYERS p ON p.ID = v.PLAYER_ID
     WHERE v.LINKS_CLICKED IS NOT NULL AND v.LINKS_CLICKED <> ''
@@ -128,7 +129,7 @@ body { background:#f4f6f9; }
           <td class="text-nowrap text-muted small"><?= h($r['VIEW_DATE']) ?> <?= h(substr($r['VIEW_TIME'],0,5)) ?></td>
           <td>
             <?php if ($r['PAGE_URL']): ?>
-            <a href="https://uru.soccer/<?= h($r['PAGE_URL']) ?>" target="_blank" class="text-decoration-none fw-semibold"><?= h($r['PLAYER_NAME']) ?></a>
+            <a href="https://uru.soccer/<?= h($r['PAGE_URL']) ?>" target="_blank" class="text-decoration-none fw-semibold"><?= h($r['PLAYER_NAME'] ?? '') ?></a>
             <?php else: ?>
             <?= h($r['PLAYER_NAME']) ?>
             <?php endif; ?>
