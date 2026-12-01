@@ -10,6 +10,10 @@ include('dbConnect/dbConnect.inc.php');
 
 $ip    = trim($_GET['ip'] ?? '');
 $ip_e  = $ip !== '' ? mysqli_real_escape_string($cn, $ip) : '';
+// Support * wildcards: convert to SQL LIKE pattern
+$useWildcard = strpos($ip, '*') !== false;
+$ipSql = $useWildcard ? str_replace('*', '%', $ip_e) : $ip_e;
+$ipOp  = $useWildcard ? 'LIKE' : '=';
 
 // ── Ensure extended columns exist ─────────────────────────────────────────────
 mysqli_query($cn, "ALTER TABLE SITE_VIEW_LOG ADD COLUMN IF NOT EXISTS USER_AGENT VARCHAR(500) NULL");
@@ -44,7 +48,7 @@ if ($ip_e !== '') {
          FROM PP_VIEW_LOG A
          LEFT JOIN PP_ALLOWED_VIEWERS B ON B.ID = A.VIEWER_ID
          LEFT JOIN PP_PLAYERS C ON C.ID = A.PLAYER_ID
-         WHERE A.IP_ADDRESS = '$ip_e'
+         WHERE A.IP_ADDRESS $ipOp '$ipSql'
          ORDER BY A.VIEW_DATE_TIME ASC"), MYSQLI_ASSOC);
 
     // Site views
@@ -57,7 +61,7 @@ if ($ip_e !== '') {
                 IFNULL(USER_AGENT,'')  AS USER_AGENT,
                 PAGE
          FROM SITE_VIEW_LOG
-         WHERE IP_ADDRESS = '$ip_e'
+         WHERE IP_ADDRESS $ipOp '$ipSql'
          ORDER BY VIEW_DATE_TIME ASC"), MYSQLI_ASSOC);
 
     // Merge and sort chronologically
@@ -187,7 +191,7 @@ body { background:#f4f6fa; font-size:13px; }
       <div class="col-12 col-md-8">
         <label class="form-label fw-semibold mb-1" style="font-size:12px;">IP Address</label>
         <input type="text" name="ip" value="<?= htmlspecialchars($ip) ?>"
-               class="form-control" placeholder="e.g. 192.168.1.1 or 2600:1014:b32a:..." />
+               class="form-control" placeholder="e.g. 192.168.1.1 or 192.168.1.* or 2600:1014:*" />
       </div>
       <div class="col-12 col-md-4">
         <button type="submit" class="btn btn-dark w-100"><i class="fas fa-search me-1"></i>Look Up IP</button>
