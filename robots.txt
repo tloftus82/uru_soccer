@@ -2,12 +2,8 @@ User-agent: *
 Allow: /
 
 Disallow: /admin.php
-Disallow: /reEnrichIPs.php
-Disallow: /playerProfilePdf.php
 Disallow: /dbConnect/
 Disallow: /playerProfileViewList.php
-Disallow: /siteViewList.php
-Disallow: /ipDetail.php
 Disallow: /playerProfileEditNew.php
 Disallow: /playerProfileEdit.php
 Disallow: /mailer/
@@ -17,4 +13,5 @@ Disallow: /convertToWebP.php
 Disallow: /compressImage.php
 
 Sitemap: https://uru.soccer/sitemap.xml
-Disallow: /phpinfo.php
+Disallow: /linkClicks.php
+Disallow: /linkClicks.php
