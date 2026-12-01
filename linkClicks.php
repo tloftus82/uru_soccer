@@ -13,14 +13,16 @@ include('dbConnect/dbConnect.inc.php');
 // ── Fetch all rows that have link clicks ──────────────────────────────────────
 $sql = "
     SELECT
-        v.ID, v.VIEW_DATE, v.VIEW_TIME, v.IP_ADDRESS, v.IP_LOCATION, v.IP_ORG,
-        v.LINKS_CLICKED, v.VIEWER_NAME, v.VIEW_CODE,
+        v.ID, v.VIEW_DATE_TIME, v.IP_ADDRESS, v.IP_LOCATION, v.IP_ORG,
+        v.LINKS_CLICKED, v.VIEW_CODE,
         CONCAT(p.FIRST_NAME, ' ', p.LAST_NAME) AS PLAYER_NAME,
-        p.URL_SLUG AS PAGE_URL
+        p.URL_SLUG AS PAGE_URL,
+        CONCAT(vw.FIRST_NAME, ' ', vw.LAST_NAME) AS VIEWER_NAME
     FROM PP_VIEW_LOG v
-    LEFT JOIN PP_PLAYERS p ON p.ID = v.PLAYER_ID
+    LEFT JOIN PP_PLAYERS p  ON p.ID  = v.PLAYER_ID
+    LEFT JOIN PP_ALLOWED_VIEWERS vw ON vw.ID = v.VIEWER_ID
     WHERE v.LINKS_CLICKED IS NOT NULL AND v.LINKS_CLICKED <> ''
-    ORDER BY v.VIEW_DATE DESC, v.VIEW_TIME DESC
+    ORDER BY v.VIEW_DATE_TIME DESC
 ";
 $res  = mysqli_query($cn, $sql);
 $rows = [];
@@ -129,7 +131,7 @@ body { background:#f4f6f9; }
         <tbody>
         <?php foreach ($rows as $r): ?>
         <tr>
-          <td class="text-nowrap text-muted small"><?= h($r['VIEW_DATE']) ?> <?= h(substr($r['VIEW_TIME'],0,5)) ?></td>
+          <td class="text-nowrap text-muted small"><?php $dt=new DateTime($r['VIEW_DATE_TIME'],new DateTimeZone('America/Chicago')); echo $dt->format('M j, Y g:ia'); ?></td>
           <td>
             <?php if ($r['PAGE_URL']): ?>
             <a href="https://uru.soccer/<?= h($r['PAGE_URL']) ?>" target="_blank" class="text-decoration-none fw-semibold"><?= h($r['PLAYER_NAME'] ?? '') ?></a>
